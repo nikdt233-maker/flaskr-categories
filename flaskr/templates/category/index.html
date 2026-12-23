@@ -1,45 +1,39 @@
 {% extends 'base.html' %}
 
 {% block header %}
-  <h1>{% block title %}Posts{% endblock %}</h1>
-  {% if g.user %}
-    <a class="action" href="{{ url_for('blog.create') }}">New</a>
-  {% endif %}
+  <h1>{% block title %}Категории публикаций{% endblock %}</h1>
 {% endblock %}
 
 {% block content %}
-  <form method="get" action="{{ url_for('blog.index') }}">
-    <label for="filter-category">Категория</label>
-    <select name="category_id" id="filter-category">
-      <option value="">Все категории</option>
-      {% for cat in categories %}
-        <option value="{{ cat['id'] }}"
-          {% if selected_category == cat['id'] %}selected{% endif %}>
-          {{ cat['name'] }}
-        </option>
-      {% endfor %}
-    </select>
-    <input type="submit" value="Показать">
-  </form>
+  {% if g.user %}
+    <form method="post" action="{{ url_for('category.create') }}">
+      <label for="new-category">Новая категория</label>
+      <input name="name" id="new-category" required>
+      <input type="submit" value="Добавить">
+    </form>
+  {% endif %}
 
-  {% for post in posts %}
+  {% for cat in categories %}
     <article class="post">
       <header>
         <div>
-          <h1>{{ post['title'] }}</h1>
-          <div class="about">
-            by {{ post['username'] }} on {{ post['created'].strftime('%Y-%m-%d') }}
-            · {{ post['category_name'] }}
-          </div>
+          <h2>{{ cat['name'] }}</h2>
+          <div class="about">Публикаций: {{ cat['post_count'] }}</div>
         </div>
-        {% if g.user['id'] == post['author_id'] %}
-          <a class="action" href="{{ url_for('blog.update', id=post['id']) }}">Edit</a>
-        {% endif %}
       </header>
-      <p class="body">{{ post['body'] }}</p>
+      {% if g.user %}
+        <form method="post" action="{{ url_for('category.rename', id=cat['id']) }}">
+          <input name="name" value="{{ cat['name'] }}" required>
+          <input type="submit" value="Переименовать">
+        </form>
+        <form method="post" action="{{ url_for('category.delete', id=cat['id']) }}">
+          <input class="danger" type="submit" value="Удалить"
+                 onclick="return confirm('Удалить категорию?');">
+        </form>
+      {% endif %}
     </article>
     {% if not loop.last %}<hr>{% endif %}
   {% else %}
-    <p>В выбранной категории публикаций нет.</p>
+    <p>Категорий пока нет.</p>
   {% endfor %}
 {% endblock %}
